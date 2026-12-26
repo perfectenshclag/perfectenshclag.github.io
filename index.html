@@ -823,7 +823,7 @@
       <div class="btns rise"><a class="pill" href="https://www.linkedin.com/in/hammad0110" target="_blank" rel="me noopener">LinkedIn</a><a class="ring" href="https://github.com/perfectenshclag" target="_blank" rel="me noopener">GitHub</a></div>
 
       <footer class="thanks">
-        <p>© 2026 Hammad Khan<a href="credits.html">Credits</a></p>
+        <p>© 2026 Hammad Khan<span id="mine" hidden>This device is not counted.</span><a href="credits.html">Credits and privacy</a></p>
       </footer>
     </section>
   </main>
@@ -976,6 +976,29 @@
     }
     cGo.addEventListener('click', () => join(!joined)); new ResizeObserver(fit).observe(cv);
     const once = new IntersectionObserver(([e]) => { if (e.isIntersecting) { once.disconnect(); setTimeout(() => !joined && join(true), 900); } }, { threshold: .6 }); once.observe(cv);
+  })();
+  </script>
+  <script>
+  /* Counts this visit, without cookies. What it sends and what is kept is on credits.html#privacy */
+  (() => {
+    const to = 'https://portfolio-visits-frnmfux6ja-uc.a.run.app/visit', nav = navigator, doc = document, q = new URLSearchParams(location.search);
+    try { if (q.has('me')) { if (q.get('me') === 'off') localStorage.removeItem('me'); else localStorage.setItem('me', '1'); }
+      if (localStorage.getItem('me')) { doc.getElementById('mine').hidden = false; return; } } catch { /* no storage here, so count as usual */ }
+    let came = ''; try { came = new URL(doc.referrer).hostname; } catch { /* typed in, or the other site keeps it private */ }
+    if (nav.globalPrivacyControl || nav.doNotTrack === '1' || !nav.sendBeacon || came === location.hostname) return;
+    const id = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const size = Math.min(screen.width, screen.height) < 600 ? 'phone' : matchMedia('(pointer: coarse)').matches ? 'tablet' : 'computer';
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, parts = new Set(), did = new Set(), wait = {}; let before = 0, since = 0, last = '', begun = false;
+    const send = () => {
+      const seen = Math.round((before + (since && performance.now() - since)) / 1000), note = JSON.stringify({ id, ref: q.get('v') || '', came, seen, parts: [...parts], did: [...did], size, zone, auto: nav.webdriver === true });
+      if (note !== last) { last = note; nav.sendBeacon(to, note); }
+    };
+    const come = () => { if (since || doc.visibilityState !== 'visible') return; since = performance.now(); if (!begun) { begun = true; for (const s of [2, 15, 60, 180]) setTimeout(() => since && send(), s * 1000); } };
+    const leave = () => { if (!since) return; before += performance.now() - since; since = 0; if (last || before > 1000) send(); };
+    doc.addEventListener('visibilitychange', () => (doc.visibilityState === 'visible' ? come() : leave())); addEventListener('pagehide', leave); addEventListener('pageshow', come); come();
+    const near = new IntersectionObserver((es) => es.forEach(({ target: { id: n }, isIntersecting: on }) => { clearTimeout(wait[n]); if (on) wait[n] = setTimeout(() => parts.add(n), 1500); }), { rootMargin: '-45% 0px -45% 0px' });
+    for (const n of ['about', 'work', 'heads', 'fedcardiotwin', 'papers', 'projects', 'experience', 'contact']) { const s = doc.getElementById(n); if (s) near.observe(s); }
+    doc.addEventListener('click', (e) => { const a = e.target.closest('a[href^="http"], a[href^="mailto:"], a[href$=".html"]'); if (a) did.add((a.getAttribute('aria-label') || a.textContent).trim().replace(/\s+/g, ' ').slice(0, 48)); }, true);
   })();
   </script>
 </body>
